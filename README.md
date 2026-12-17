@@ -1,3 +1,17 @@
+# Nova TV — a modified fork of Moonlight Android
+
+**This is a modified version of [moonlight-android](https://github.com/moonlight-stream/moonlight-android).**
+It is the TV-side client bundled with [Nova](https://github.com/8bitharold-perfectcell/nova), rebranded as "Nova TV"
+(`dev.nova.tv`). Changes from upstream (2026) include: Nova rebrand (name, icon, launcher activity), boot/wake
+auto-reopen, self-pairing to the PC's Sunshine host with runtime config handed over by the Nova desktop app (no
+compiled-in host identity), launch-by-app-name, and paired-certificate persistence outside the device database.
+
+Moonlight Android is licensed under the **GNU General Public License v3.0**, and so is this fork. The complete
+corresponding source is this repository; see [LICENSE.txt](LICENSE.txt). This project is not affiliated with or
+endorsed by the Moonlight project. The upstream README follows.
+
+---
+
 # Moonlight Android
 
 [![CI](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml)
