@@ -44,4 +44,11 @@ app/.externalNativeBuild/
 .cxx/
 
 # Prebuilt dependencies
-libs/
+libs
+
+# Nova: signing key (secret) and build artifacts must never be committed
+app/nova-tv.keystore
+build.log
+
+# Nova: real signing credentials (never commit; template is keystore.properties.example)
+keystore.properties

@@ -635,13 +635,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     public void setMetaKeyCaptureState(boolean enabled) {
-        // Android has native keyboard capture support starting in API 36.1
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
-            WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
-            windowLayoutParams.setKeyboardCaptureEnabled(enabled);
-            getWindow().setAttributes(windowLayoutParams);
-        }
-        else {
+        // Nova fork: native API 36.1+ keyboard capture removed (built against stable android-36);
+        // the Samsung custom-API path below is kept and Fire TV uses neither.
+        {
             // This uses custom APIs present on some Samsung devices to allow capture of
             // meta key events while streaming.
             try {
@@ -2594,10 +2590,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
         }
 
-        // Disable producer throttling on the underlying surface for reduced latency
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
-            holder.getSurface().setProducerThrottlingEnabled(false);
-        }
+        // Nova fork: API 37 producer-throttling optimization removed (built against stable android-36).
     }
 
     @Override

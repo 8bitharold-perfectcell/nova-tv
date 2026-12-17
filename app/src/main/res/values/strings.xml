@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Nova: lets the TV remote's Menu button open the "Back to Nova" panel over a console -->
+    <string name="remote_keys_desc">Lets the Nova remote button return you to Nova from a console.</string>
+
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC deleted</string>
     <string name="scut_not_paired">PC not paired</string>

@@ -96,7 +96,7 @@ tasks.configureEach { task ->
 android {
     ndkVersion "29.0.14206865"
 
-    compileSdk 37
+    compileSdk 36
 
     namespace 'com.limelight'
 
@@ -142,7 +142,7 @@ android {
                 }
             }
 
-            applicationId "com.limelight"
+            applicationId "dev.nova.tv" // Nova fork: our own application id (upstream asks forks to do this)
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
         }
@@ -174,11 +174,28 @@ android {
         }
     }
 
+    signingConfigs {
+        nova {
+            // Nova fork: reuse the existing Nova TV keystore so updates install over the old app.
+            // The keystore and its passwords are secrets, so they live in keystore.properties
+            // (git-ignored), not in this committed file. See keystore.properties.example.
+            def ksPropsFile = rootProject.file('keystore.properties')
+            if (ksPropsFile.exists()) {
+                def ksProps = new Properties()
+                ksPropsFile.withInputStream { ksProps.load(it) }
+                storeFile file(ksProps.getProperty('storeFile', 'nova-tv.keystore'))
+                storePassword ksProps.getProperty('storePassword')
+                keyAlias ksProps.getProperty('keyAlias')
+                keyPassword ksProps.getProperty('keyPassword')
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_label", "Moonlight (Debug)"
-            resValue "string", "app_label_root", "Moonlight (Root Debug)"
+            resValue "string", "app_label", "Nova (Debug)"
+            resValue "string", "app_label_root", "Nova (Root Debug)"
         }
         release {
             // To whomever is releasing/using an APK in release mode with
@@ -211,9 +228,9 @@ android {
             // is to please change the applicationId before you publish.
             //
             // TL;DR: Leave the following line alone!
-            applicationIdSuffix ".unofficial"
-            resValue "string", "app_label", "Moonlight"
-            resValue "string", "app_label_root", "Moonlight (Root)"
+            resValue "string", "app_label", "Nova"
+            resValue "string", "app_label_root", "Nova (Root)"
+            signingConfig signingConfigs.nova
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -230,7 +247,7 @@ android {
 
 dependencies {
     implementation 'org.jcodec:jcodec:0.2.5'
-    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'com.squareup.okhttp3:okhttp:5.0.0' // Nova fork: pinned from 5.5.0 (which needs compileSdk 37, unreleased); 5.0.0 uses the same core API against android-36
     implementation 'org.jmdns:jmdns:3.6.3'
     implementation 'com.github.cgutman:ShieldControllerExtensions:1.0.1'
 

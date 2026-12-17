@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
+    <!-- Nova: reopen into streaming when the TV boots -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- We don't need a MulticastLock on API level 34+ because we use NsdManager for mDNS -->
     <uses-permission
@@ -50,7 +52,7 @@
         android:isGame="true"
         android:banner="@drawable/atv_banner"
         android:appCategory="game"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/nova_icon"
         android:installLocation="auto"
         android:gwpAsanMode="always"
         android:localeConfig="@xml/locales_config"
@@ -96,15 +98,65 @@
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
 
+            <!-- Nova fork: PcView is no longer the launcher. NovaActivity (below) is the entry
+                 point and boots straight into streaming; PcView is only reached as a fallback
+                 (first-run / unpaired) via an explicit intent. -->
+        </activity>
+
+        <!-- Nova: launcher entry. Boots straight into streaming the paired PC (no host-list). -->
+        <activity
+            android:name="dev.nova.tv.NovaActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                 <category android:name="tv.ouya.intent.category.APP" />
             </intent-filter>
         </activity>
+
+        <!-- Nova: first-run self-pairing (add PC by address + pair with Nova's PIN, no typing) -->
+        <activity
+            android:name="dev.nova.tv.NovaPair"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- Nova: resolve the Nova app by name from the paired PC and stream it -->
+        <activity
+            android:name="dev.nova.tv.NovaStream"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- Nova: wakes/reopens into streaming after standby -->
+        <service
+            android:name="dev.nova.tv.NovaService"
+            android:exported="false" />
+
+        <!-- Nova: TV-remote Menu button -> "Back to Nova" overlay while on a console input -->
+        <service
+            android:name="dev.nova.tv.RemoteKeys"
+            android:exported="true"
+            android:label="Nova remote button"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/remote_keys" />
+        </service>
+
+        <!-- Nova: reopen into streaming when the TV boots -->
+        <receiver
+            android:name="dev.nova.tv.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Small hack to support launcher shortcuts without relaunching over and over again when the back button is pressed -->
         <activity
             android:name=".ShortcutTrampoline"
